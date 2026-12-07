@@ -1,0 +1,9 @@
+name: aegis-element-experiment
+services:
+  element-experiment:
+    image: aegis-element-experiment:1.12.20
+    container_name: aegis-element-experiment
+    ports: ["127.0.0.1:18083:80"]
+    restart: "no"
+    read_only: true
+    tmpfs: ["/var/cache/nginx", "/var/run", "/tmp"]

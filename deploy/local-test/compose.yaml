@@ -1,0 +1,17 @@
+name: aegis-sandbox
+services:
+  synapse:
+    image: matrixdotorg/synapse@sha256:657cfa115c71701d188f227feb9d1c0fcd2213b26fcc1afd6c647ba333582634
+    container_name: aegis-sandbox-synapse
+    ports: ["127.0.0.1:18008:8008"]
+    volumes: ["./runtime/synapse:/data"]
+    environment:
+      SYNAPSE_SERVER_NAME: aegis.localhost
+      SYNAPSE_REPORT_STATS: "no"
+    restart: "no"
+  element:
+    image: vectorim/element-web@sha256:2cdd374e2cb65c1634fa92786d74eba195aa39ed782b43fba2e6b54f6d36ae7d
+    container_name: aegis-sandbox-element
+    ports: ["127.0.0.1:18080:80"]
+    volumes: ["./element-config.json:/app/config.json:ro"]
+    restart: "no"

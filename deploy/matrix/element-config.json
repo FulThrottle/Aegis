@@ -1,0 +1,15 @@
+{
+  "default_server_config": {
+    "m.homeserver": {
+      "base_url": "https://cryptor.zt:8448",
+      "server_name": "cryptor.zt"
+    }
+  },
+  "disable_custom_urls": true,
+  "disable_guests": true,
+  "brand": "Aegis Messenger",
+  "default_theme": "light",
+  "room_directory": {
+    "servers": ["cryptor.zt"]
+  }
+}

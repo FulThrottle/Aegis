@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Aegis.Kms.Application\Aegis.Kms.Application.csproj" />
+    <ProjectReference Include="..\Aegis.Kms.Domain\Aegis.Kms.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.29" />
+    <PackageReference Include="Npgsql" Version="8.0.9" />
+    <PackageReference Include="Fido2" Version="4.0.1" />
+  </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Persistence\PostgresSchema.sql" /></ItemGroup>
+</Project>

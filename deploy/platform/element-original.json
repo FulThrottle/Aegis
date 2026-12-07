@@ -1,0 +1,11 @@
+{
+  "default_server_config": {
+    "m.homeserver": { "base_url": "http://localhost:18008", "server_name": "aegis.localhost" }
+  },
+  "disable_custom_urls": true,
+  "disable_guests": true,
+  "brand": "Aegis Sandbox",
+  "default_theme": "light",
+  "room_directory": { "servers": ["aegis.localhost"] },
+  "features": { "feature_registration": false }
+}

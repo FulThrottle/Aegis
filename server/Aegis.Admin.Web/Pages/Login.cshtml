@@ -1,0 +1,8 @@
+@page
+@model LoginModel
+@{ViewData["Title"]="Вхід адміністратора";}
+<section class="login-card"><p class="eyebrow">КЕРУВАННЯ AEGIS</p><h1>Вхід адміністратора</h1><p class="muted">Окремий доступ до користувачів і політик вашого сервера.</p>
+<div asp-validation-summary="All" class="error"></div>
+<form method="post"><label asp-for="Username">Ім’я адміністратора</label><input asp-for="Username" autocomplete="username" required maxlength="64"/>
+<label asp-for="Password">Пароль</label><input asp-for="Password" type="password" autocomplete="current-password" required maxlength="256"/>
+<button class="primary" type="submit">Увійти</button></form><p class="hint">Вхід до Element та Windows Hello у клієнті залишаються окремими.</p></section>

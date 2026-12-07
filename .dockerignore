@@ -1,0 +1,12 @@
+**/bin
+**/obj
+.git
+**/runtime
+**/TestResults
+artifacts
+.vs
+deploy/element-experiment/element-web-*
+deploy/element-experiment/webapp
+**/*.db
+**/*.key
+**/*.dpapi

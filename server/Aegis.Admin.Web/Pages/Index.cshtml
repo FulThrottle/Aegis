@@ -1,0 +1,39 @@
+@page
+@model IndexModel
+@{ViewData["Title"]="Користувачі";}
+<div class="heading"><div><p class="eyebrow">АДМІНІСТРУВАННЯ</p><h1>Користувачі та доступ</h1><p class="muted">Керуйте акаунтами Matrix і доступом до захищених документів Aegis.</p></div><a class="button secondary" asp-page="/Index">Оновити</a></div>
+@if(Model.Message is not null){<div class="notice @(Model.Failed?"error":"success")" role="status">@Model.Message</div>}
+@if(Model.OneTimePassword is not null||Model.ActivationCode is not null){<section class="secret"><h2>Дані для @Model.SecretUserId</h2><p>Показано тільки в цій відповіді. Передайте користувачу окремим захищеним способом.</p>
+@if(Model.OneTimePassword is not null){<label>Пароль Element</label><input type="text" readonly value="@Model.OneTimePassword" autocomplete="off"/>}
+@if(Model.ActivationCode is not null){<label>Код активації Aegis · 1 година</label><input type="text" readonly value="@Model.ActivationCode" autocomplete="off"/>}</section>}
+<div class="stats"><section><span>Акаунтів Matrix</span><strong>@Model.Users.Total</strong></section><section><span>Активних акаунтів KMS у вибірці</span><strong>@Model.Accounts.Values.Count(a=>a.State=="Active")</strong></section><section><span>Незавершених синхронізацій</span><strong>@Model.Accounts.Values.Count(a=>a.SyncState!="Aligned")</strong></section></div>
+<section class="panel"><div class="section-heading"><h2>Створити користувача</h2><span class="badge">Самореєстрація закрита</span></div>
+<form method="post" asp-page-handler="Create" class="create-form"><div><label asp-for="Localpart">Ім’я для входу</label><input asp-for="Localpart" required maxlength="64" placeholder="Наприклад: olena" pattern="[a-z0-9_.-]+"/></div><div><label asp-for="DisplayName">Відображуване ім’я</label><input asp-for="DisplayName" maxlength="128" placeholder="Олена"/></div><button class="primary" type="submit">Створити акаунт</button></form>
+<p class="hint">Пароль згенерується автоматично. Користувач отримує звичайні права, без доступу до адміністрування.</p></section>
+<section class="panel"><div class="section-heading"><h2>Користувачі</h2><form method="get" class="search"><input asp-for="Search" maxlength="128" aria-label="Пошук користувачів" placeholder="Ім’я або Matrix ID"/><button class="secondary" type="submit">Знайти</button></form></div>
+<div class="table-scroll"><table><thead><tr><th>Користувач</th><th>Matrix</th><th>KMS</th><th>Остання активність</th><th>Сеанси Aegis</th><th>Керування</th></tr></thead><tbody>
+@foreach(var user in Model.Users.Users){Model.Accounts.TryGetValue(user.UserId,out var kms);<tr><td><a asp-page="/User" asp-route-id="@user.UserId">@(user.DisplayName??user.UserId)</a><small>@user.UserId</small></td>
+<td><span class="status @((user.Locked||user.Suspended||user.Deactivated)?"blocked":"active")">@(user.Deactivated?"Деактивований":user.Locked?"Заблокований":user.Suspended?"Призупинений":"Активний")</span>@if(user.IsAdmin){<small>Службовий адміністратор</small>}</td>
+<td>@IndexModel.StateLabel(kms?.State)<small>@(kms is null?"Не підключено":kms.ActiveSessions>0?"Є активний сеанс Aegis":"Немає активного сеансу Aegis")</small><small>@(kms is null?"—":IndexModel.SyncLabel(kms.SyncState))</small></td><td><small>Matrix: @IndexModel.At(user.LastSeenAt)</small><small>Aegis: @IndexModel.At(kms?.LastSeenAt)</small></td><td>@(kms?.ActiveSessions??0)
+@foreach(var device in Model.Devices.Where(d=>d.AccountId==user.UserId)){
+<div><strong>@device.Hostname</strong><small>@device.State · @device.Protection</small><small title="@device.KeyId">Відбиток: @device.KeyId[..16]… <a asp-page="/Devices">Перевірити повністю</a></small>
+<form method="post" asp-page-handler="Device" class="actions"><input type="hidden" name="Id" value="@user.UserId"/><input type="hidden" name="KeyId" value="@device.KeyId"/>
+@if(device.State=="Pending"){<button name="ActionName" value="approve">Схвалити</button><button name="ActionName" value="reject" class="secondary">Відхилити</button>}
+@if(device.State is "Approved" or "Pending"){<button name="ActionName" value="revoke" class="secondary">Відкликати</button>}
+</form></div>}
+@if(!Model.Devices.Any(d=>d.AccountId==user.UserId)){<small>Запитів пристроїв ще немає</small>}
+</td>
+<td>@if(!user.IsAdmin&&!user.Deactivated){<form method="post" asp-page-handler="Action" class="actions"><input type="hidden" name="Id" value="@user.UserId"/>
+@if(kms is null){<button name="ActionName" value="link" class="text-button">Підключити Aegis</button>}
+
+@if(kms?.SyncState=="BlockPending"){<button name="ActionName" value="block" class="text-button danger" data-confirm="Повторити незавершене блокування Matrix?">Завершити блокування</button>}
+@if(user.Locked||user.Suspended||kms?.State=="Suspended"){<button name="ActionName" value="unblock" class="text-button" data-confirm="Розблокувати Matrix і KMS? Старі сеанси не відновляться.">Розблокувати</button>}
+else{<button name="ActionName" value="block" class="text-button danger" data-confirm="Заблокувати Matrix і KMS, відкликати сеанси KMS та невикористані коди?">Заблокувати</button>}
+<button name="ActionName" value="logout" class="text-button" data-confirm="Вийти з пристроїв Matrix і Aegis? Для зашифрованих чатів може знадобитися відновлення ключів Element.">Завершити сеанси</button>
+<button name="ActionName" value="reset" class="text-button" data-confirm="Згенерувати новий пароль Element та завершити сеанси? Ключ recipient Aegis залишиться без змін.">Новий пароль</button>
+</form>}</td></tr>}
+@if(Model.Users.Users.Count==0){<tr><td colspan="6" class="muted">Користувачів не знайдено або сервер недоступний.</td></tr>}
+</tbody></table></div>@if(Model.Users.NextToken is not null){<a class="button secondary" asp-page="/Index" asp-route-Search="@Model.Search" asp-route-From="@Model.Users.NextToken">Наступна сторінка</a>}</section>
+@if(Model.Accounts.Values.Any(a=>a.SyncState!="Aligned")){<section class="panel"><h2>Потребують уваги</h2><p class="hint">Для незавершеного блокування повторіть відповідну дію в списку. Якщо Matrix-акаунт не створився — повторіть створення з тим самим ім’ям. Після втраченої відповіді вже створеному акаунту можна видати новий пароль і розблокувати KMS.</p><table><thead><tr><th>Користувач</th><th>KMS</th><th>Синхронізація</th></tr></thead><tbody>@foreach(var a in Model.Accounts.Values.Where(a=>a.SyncState!="Aligned")){<tr><td>@a.AccountId</td><td>@IndexModel.StateLabel(a.State)</td><td>@IndexModel.SyncLabel(a.SyncState)</td></tr>}</tbody></table></section>}
+<section class="panel"><h2>Останні дії адміністраторів</h2><p class="hint">До 100 останніх записів. Паролі, токени та відкритий вміст документів не записуються.</p><div class="table-scroll"><table><thead><tr><th>Час</th><th>Адміністратор</th><th>Користувач</th><th>Дія</th><th>Результат</th></tr></thead><tbody>
+@foreach(var e in Model.Events){<tr><td>@IndexModel.At(e.At)</td><td>@e.Actor</td><td>@e.Target</td><td>@e.Action</td><td>@e.Result</td></tr>}</tbody></table></div></section>

@@ -1,0 +1,15 @@
+*
+!Dockerfile
+!Runtime.Dockerfile
+!nginx.conf
+!element-config.json
+!element-v1.12.20.tar.gz
+!overlay/
+!overlay/**
+!webapp/
+!webapp/**
+
+!Web.Dockerfile
+!browser-nginx.conf
+!aegis-runtime-desktop.js
+!aegis-runtime-web.js

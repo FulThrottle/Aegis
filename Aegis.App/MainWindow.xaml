@@ -1,0 +1,166 @@
+<Window x:Class="Aegis.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Aegis"
+        MinHeight="680"
+        MinWidth="1040"
+        Height="760"
+        Width="1180"
+        Background="#F5F7FA"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#1F2937" />
+        </Style>
+        <Style x:Key="MutedText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="PanelBorder" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#D7DEE8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#334155" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="16,7" />
+            <Setter Property="Background" Value="#1F6FEB" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#1F6FEB" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#1D4ED8" />
+            <Setter Property="BorderBrush" Value="#93B4EC" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#101827" Padding="22">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Aegis" Foreground="White" FontSize="28" FontWeight="SemiBold" />
+                    <TextBlock Text="Захищений робочий простір"
+                               Foreground="#B7C4D6" Margin="0,5,0,24" />
+                    <Border Background="#1C2738" CornerRadius="7" Padding="14">
+                        <StackPanel>
+                            <TextBlock Text="Сеанс активний" Foreground="#DCE6F3" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding SessionStatus}"
+                                       Foreground="#B7C4D6" Margin="0,5,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom"
+                           Text="Windows Hello захищає запуск, повідомлення та відкриття документів."
+                           Foreground="#8FA2BA" FontSize="12" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Margin="0,0,0,16">
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="Документи та повідомлення"
+                               FontSize="26" FontWeight="SemiBold" Foreground="#111827" />
+                    <TextBlock Text="{Binding LastOperation}"
+                               Foreground="#64748B" Margin="0,4,16,0" TextWrapping="Wrap" />
+                </StackPanel>
+                <Border DockPanel.Dock="Right" Background="#EAF2FF" BorderBrush="#BBD3FF"
+                        BorderThickness="1" CornerRadius="6" Padding="12,8">
+                    <TextBlock Text="{Binding DocumentStatus}" Foreground="#1D4ED8" FontWeight="SemiBold" />
+                </Border>
+            </DockPanel>
+
+            <TabControl Grid.Row="1" SelectionChanged="MainTabs_SelectionChanged">
+                <TabItem x:Name="ExperimentalMessengerTab" Header="Месенджер">
+                    <Grid Margin="0,16,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border Style="{StaticResource PanelBorder}" Padding="12">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Оновити" Style="{StaticResource SecondaryButton}"
+                                        Click="ReloadExperimentalMessenger_Click" />
+                                <StackPanel>
+                                    <TextBlock Text="Element — експериментальний простір" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock x:Name="ExperimentalMessengerStatusText"
+                                               Text="Підготовка захищеного профілю Element..."
+                                               Style="{StaticResource MutedText}" Margin="0,4,12,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Grid.Row="1" Margin="0,12,0,0" BorderBrush="#D7DEE8"
+                                BorderThickness="1" CornerRadius="6" Background="White" ClipToBounds="True">
+                            <Grid>
+                                <Border x:Name="ExperimentalMessengerBrowserContainer">
+                                    <wv2:WebView2 x:Name="ExperimentalMessengerWebView" Visibility="Collapsed" IsHitTestVisible="False"
+                                                  NavigationStarting="ExperimentalMessengerWebView_NavigationStarting"
+                                                  NavigationCompleted="ExperimentalMessengerWebView_NavigationCompleted" />
+                                </Border>
+                                <Border x:Name="ExperimentalMessengerLockOverlay" Background="#F8FAFC">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520">
+                                        <TextBlock Text="Месенджер заблоковано" HorizontalAlignment="Center"
+                                                   FontSize="24" FontWeight="SemiBold" Foreground="#0F172A" />
+                                        <TextBlock Text="Для перегляду повідомлень потрібне підтвердження Windows Hello."
+                                                   Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap"
+                                                   FontSize="14" Foreground="#475569" />
+                                        <Button Content="Розблокувати" Click="UnlockExperimentalMessenger_Click" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="DeviceSettingsTab" Header="Налаштування">
+                    <Border Style="{StaticResource PanelBorder}" Margin="0,16,0,0">
+                        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+                            <TextBlock Text="Доступ до мережі Aegis" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Увійдіть в експериментальний месенджер, потім створіть ключ цього пристрою. Windows Hello підтвердить дію, а запит автоматично з’явиться в адміністратора. Схвалення потрібне лише для першого входу або нового ключа."
+                                       Style="{StaticResource MutedText}" Margin="0,8,0,16" />
+                            <TextBlock x:Name="DeviceAccountText" Text="Обліковий запис: увійдіть в Element" Margin="0,4" />
+                            <TextBlock x:Name="DeviceHostnameText" Margin="0,4" />
+                            <TextBlock Text="Захист ключа: Windows Hello; TPM не перевірено" Margin="0,4" />
+                            <TextBlock x:Name="DeviceAccessStatusText" Text="Aegis не підключено" FontWeight="SemiBold" Margin="0,12" TextWrapping="Wrap" />
+                            <WrapPanel>
+                                <Button x:Name="CreateDeviceKeyButton" Content="Створити ключ і надіслати запит" Click="CreateDeviceKey_Click" />
+                                <Button x:Name="RefreshDeviceAccessButton" Content="Перевірити / підключитись" Click="RefreshDeviceAccess_Click" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" />
+                                <Button Content="Завершити сеанс Aegis" Click="DisconnectDeviceAccess_Click" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" />
+                            </WrapPanel>
+                            <TextBlock Text="Приватний ключ не надсилається адміністратору. Назва пристрою — лише мітка. Після схвалення наступний вхід підтверджує Windows Hello без нового запиту адміну."
+                                       Style="{StaticResource MutedText}" Margin="0,14,0,0" />
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</Window>

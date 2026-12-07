@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Aegis.Kms.Domain/Aegis.Kms.Domain.csproj" />
+  <Project Path="Aegis.Kms.Application/Aegis.Kms.Application.csproj" />
+  <Project Path="Aegis.Kms.Infrastructure/Aegis.Kms.Infrastructure.csproj" />
+  <Project Path="Aegis.Kms.Api/Aegis.Kms.Api.csproj" />
+  <Project Path="Aegis.Kms.Tests/Aegis.Kms.Tests.csproj" />
+  <Project Path="Aegis.Admin.Web/Aegis.Admin.Web.csproj" />
+</Solution>

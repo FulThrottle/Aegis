@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Aegis.Kms.Application\Aegis.Kms.Application.csproj" />
+    <ProjectReference Include="..\Aegis.Kms.Infrastructure\Aegis.Kms.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

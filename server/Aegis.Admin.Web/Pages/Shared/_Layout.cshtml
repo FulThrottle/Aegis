@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>@ViewData["Title"] · Aegis Admin</title><link rel="stylesheet" href="~/admin.css" asp-append-version="true"/></head>
+<body><header><a class="brand" asp-page="/Index"><span class="logo">A</span><span>Aegis <small>ADMIN</small></span></a>
+<span class="environment">Локальний стенд</span><nav><a asp-page="/Index">Користувачі</a> · <a asp-page="/Devices">Запити пристроїв</a></nav>
+@if(User.Identity?.IsAuthenticated==true){<form method="post" asp-page="/Login" asp-page-handler="Logout"><span>@User.Identity.Name</span> <button class="secondary" type="submit">Вийти</button></form>}
+</header><main>@RenderBody()</main><footer>Керування доступом · Matrix + KMS · Зашифрована переписка не переглядається</footer>
+<script src="~/admin.js" asp-append-version="true" defer></script></body></html>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Aegis.Kms.Api\Aegis.Kms.Api.csproj" />
+    <ProjectReference Include="..\Aegis.Kms.Application\Aegis.Kms.Application.csproj" />
+    <ProjectReference Include="..\Aegis.Kms.Domain\Aegis.Kms.Domain.csproj" />
+    <ProjectReference Include="..\Aegis.Kms.Infrastructure\Aegis.Kms.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\contracts\kms\v1\kms-wire-contract.json"
+          Link="Contracts\kms-wire-contract.json"
+          CopyToOutputDirectory="PreserveNewest" />
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+</Project>

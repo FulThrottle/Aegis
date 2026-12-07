@@ -1,0 +1,5 @@
+# Explicit local integration-test port; not used by normal startup.
+services:
+  postgres:
+    networks: [database, services]
+    ports: ["127.0.0.1:15432:5432"]

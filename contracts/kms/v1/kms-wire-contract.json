@@ -1,0 +1,87 @@
+{
+  "apiVersion": "v1",
+  "basePath": "/kms/v1",
+  "correlationHeader": "X-Correlation-ID",
+  "idempotencyHeader": "Idempotency-Key",
+  "rules": {
+    "correlationId": "Optional opaque ASCII value, 1-64 characters; the server generates one when absent or invalid.",
+    "operationId": "Required UUID in every mutating request body and repeated in Idempotency-Key.",
+    "errors": "Safe codes only; no exception, provider, database, token, plaintext, or key details.",
+    "recipientRelease": "RSA-OAEP-256-RECIPIENT ciphertext only; no raw DEK. First authenticated enrollment is pinned; replacement requires explicit recovery."
+  },
+  "clientBindings": {
+    "beginDocumentRegistration": "BeginProtectedDocumentRegistrationRequest",
+    "completeDocumentRegistration": "RegisterProtectedDocumentRequest",
+    "confirmDelivery": "ConfirmProtectedDeliveryRequest",
+    "authorizeOpen": "AuthorizeOpenRequest",
+    "revokeDocument": "RevokeProtectedDocumentRequest"
+  },
+  "operations": [
+    {
+      "name": "activate",
+      "method": "POST",
+      "path": "/activation/exchange"
+    },
+    {
+      "name": "refreshSession",
+      "method": "POST",
+      "path": "/sessions/refresh"
+    },
+    {
+      "name": "beginDocumentRegistration",
+      "method": "POST",
+      "path": "/documents/registrations"
+    },
+    {
+      "name": "completeDocumentRegistration",
+      "method": "POST",
+      "path": "/documents/registrations/complete"
+    },
+    {
+      "name": "confirmDelivery",
+      "method": "POST",
+      "path": "/documents/delivery/confirm"
+    },
+    {
+      "name": "reportDeliveryFailure",
+      "method": "POST",
+      "path": "/documents/delivery/fail"
+    },
+    {
+      "name": "authorizeOpen",
+      "method": "POST",
+      "path": "/documents/authorize-open"
+    },
+    {
+      "name": "retryRelease",
+      "method": "POST",
+      "path": "/documents/releases/retry",
+      "requestProfile": "same AuthorizeOpenRequest bindings and original OperationId"
+    },
+    {
+      "name": "revokeDocument",
+      "method": "POST",
+      "path": "/documents/revoke"
+    },
+    {
+      "name": "getDocumentStatus",
+      "method": "GET",
+      "path": "/documents/{documentId}/status"
+    },
+    {
+      "name": "live",
+      "method": "GET",
+      "path": "/health/live"
+    },
+    {
+      "name": "ready",
+      "method": "GET",
+      "path": "/health/ready"
+    },
+    {
+      "name": "enrollRecipient",
+      "method": "POST",
+      "path": "/recipients/enroll"
+    }
+  ]
+}

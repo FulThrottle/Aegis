@@ -1,0 +1,11 @@
+@page
+@model UserModel
+@{ViewData["Title"]="Активність користувача";}
+<a class="back" asp-page="/Index">← Користувачі</a><div class="heading"><div><p class="eyebrow">АКТИВНІСТЬ КОРИСТУВАЧА</p><h1>@(Model.Account?.DisplayName??Model.Id)</h1><p class="muted">@Model.Id</p></div></div>
+@if(Model.Error is not null){<div class="notice error">@Model.Error</div>}
+<div class="stats"><section><span>Стан KMS</span><strong>@IndexModel.StateLabel(Model.Kms?.State)</strong><small>@(Model.Kms is null?"—":IndexModel.SyncLabel(Model.Kms.SyncState))</small></section><section><span>Документів надіслано</span><strong>@(Model.Kms?.DocumentsSent??0)</strong></section><section><span>Сеансів видачі ключа</span><strong>@(Model.Kms?.Releases??0)</strong></section></div>
+<section class="panel"><h2>Підключення</h2><div class="details"><p>Matrix: <strong>@IndexModel.At(Model.Account?.LastSeenAt)</strong></p><p>Aegis: <strong>@IndexModel.At(Model.Kms?.LastSeenAt)</strong></p><p>Ключ Aegis: <strong>@(Model.Kms?.KeyEnrolled==true?"Зареєстровано":"Не зареєстровано")</strong></p></div>
+<p class="hint">Час останнього звернення до сервера не є статусом «зараз онлайн». Видача ключа не доводить успішного перегляду документа.</p>
+<table><thead><tr><th>Пристрій Matrix</th><th>Назва</th><th>Остання активність</th></tr></thead><tbody>@foreach(var d in Model.Devices){<tr><td>@d.Id</td><td>@(d.Name??"—")</td><td>@IndexModel.At(d.LastSeenAt)</td></tr>}</tbody></table></section>
+<section class="panel"><h2>Події доступу Aegis</h2><p class="hint">Останні 100 записів KMS. Зміст документів, ключі та повідомлення не відображаються.</p><div class="table-scroll"><table><thead><tr><th>Час</th><th>Подія</th><th>Результат</th><th>Документ</th></tr></thead><tbody>@foreach(var e in Model.Activity){<tr><td>@IndexModel.At(e.At)</td><td>@e.Category</td><td>@e.Result</td><td>@(e.DocumentId??"—")</td></tr>}</tbody></table></div></section>
+<section class="panel"><h2>Адміністративні зміни</h2><table><thead><tr><th>Час</th><th>Адміністратор</th><th>Дія</th><th>Результат</th></tr></thead><tbody>@foreach(var e in Model.Events){<tr><td>@IndexModel.At(e.At)</td><td>@e.Actor</td><td>@e.Action</td><td>@e.Result</td></tr>}</tbody></table></section>

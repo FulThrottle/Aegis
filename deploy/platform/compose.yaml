@@ -1,0 +1,112 @@
+name: aegis-platform
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    container_name: aegis-platform-postgres
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+    secrets: [postgres_password, aegis_password, synapse_password]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/10-aegis.sh:ro
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  synapse:
+    image: matrixdotorg/synapse@sha256:657cfa115c71701d188f227feb9d1c0fcd2213b26fcc1afd6c647ba333582634
+    container_name: aegis-platform-synapse
+    depends_on: {postgres: {condition: service_healthy}}
+    ports: ["127.0.0.1:${AEGIS_MATRIX_PORT:-18008}:8008"]
+    volumes: ["synapse_data:/data"]
+    networks: [database, services]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8008/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  kms:
+    image: aegis-platform-kms:local
+    build: {context: ../.., dockerfile: deploy/platform/Server.Dockerfile, target: kms}
+    container_name: aegis-platform-kms
+    depends_on: {postgres: {condition: service_healthy}, synapse: {condition: service_healthy}}
+    ports: ["127.0.0.1:${AEGIS_KMS_PORT:-18081}:8080"]
+    environment: {AEGIS_SERVER_SECRETS_FILE: /run/secrets/kms_config, ASPNETCORE_URLS: "http://+:8080", Logging__LogLevel__Default: Warning}
+    secrets: [kms_config]
+    volumes: ["kms_state:/state"]
+    networks: [database, services]
+    healthcheck:
+      test: [CMD, dotnet, Aegis.Kms.Api.dll, --health]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  admin:
+    image: aegis-platform-admin:local
+    build: {context: ../.., dockerfile: deploy/platform/Server.Dockerfile, target: admin}
+    container_name: aegis-platform-admin
+    depends_on: {kms: {condition: service_healthy}}
+    ports: ["127.0.0.1:${AEGIS_ADMIN_PORT:-18082}:8080"]
+    environment: {AEGIS_SERVER_SECRETS_FILE: /run/secrets/admin_config, Logging__LogLevel__Default: Warning}
+    secrets: [admin_config, admin_auth]
+    volumes: ["admin_state:/state"]
+    networks: [services]
+    healthcheck:
+      test: [CMD, dotnet, Aegis.Admin.Web.dll, --health]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  element:
+    image: aegis-platform-element:local
+    build: {context: ../element-experiment, dockerfile: Runtime.Dockerfile}
+    container_name: aegis-platform-element
+    secrets: [desktop_htpasswd]
+    ports: ["127.0.0.1:${AEGIS_ELEMENT_PORT:-18083}:80"]
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    networks: [services]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1/version]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+  web:
+    image: aegis-platform-web:local
+    build: {context: ../element-experiment, dockerfile: Web.Dockerfile}
+    container_name: aegis-platform-web
+    depends_on: {kms: {condition: service_healthy}}
+    ports: ["127.0.0.1:18084:80"]
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    networks: [services]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "--header=Host: localhost", http://127.0.0.1/version]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+networks:
+  database: {internal: true}
+  services: {}
+volumes:
+  postgres_data: {}
+  synapse_data: {external: true, name: aegis-platform_synapse_data}
+  kms_state: {}
+  admin_state: {}
+secrets:
+  postgres_password: {file: ./runtime/secrets/postgres_password}
+  aegis_password: {file: ./runtime/secrets/aegis_password}
+  synapse_password: {file: ./runtime/secrets/synapse_password}
+  kms_config: {file: ./runtime/secrets/kms.json}
+  admin_config: {file: ./runtime/secrets/admin.json}
+  admin_auth: {file: ./runtime/secrets/admin-auth.json}
+
+  desktop_htpasswd: {file: ./runtime/secrets/desktop.htpasswd}

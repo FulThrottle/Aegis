@@ -1,0 +1,15 @@
+@page
+@model Aegis.Admin.Web.Pages.DevicesModel
+@{ViewData["Title"]="Запити пристроїв";}
+<h1>Доступ пристроїв до Aegis</h1>
+<p>Перевірте особу користувача незалежним каналом. Hostname — назва, а дозвіл прив’язаний до ключа. TPM не є обов’язковим і не атестується.</p>
+@if(Model.Message is not null){<p role="status">@Model.Message</p>}
+@if(Model.Devices.Count==0){<p>Нових запитів поки немає.</p>}
+@foreach(var device in Model.Devices){
+<section class="card"><h2>@device.Hostname</h2><p>Користувач: <strong>@device.AccountId</strong></p>
+<p>Статус: @(device.State switch {"Pending"=>"Очікує схвалення","Approved"=>"Дозволено","Rejected"=>"Відхилено",_=>"Відкликано"}) · Запит: @device.CreatedAt.ToLocalTime().ToString("g")</p>
+<p>@device.Protection</p><p class="hint">Зіставте відбиток із користувачем незалежним каналом.</p><code style="overflow-wrap:anywhere">@device.KeyId</code>
+<form method="post"><input type="hidden" name="keyId" value="@device.KeyId"/>
+@if(device.State=="Pending"){<button name="action" value="approve">Дозволити</button><button class="secondary" name="action" value="reject">Відхилити</button>}
+@if(device.State is "Approved" or "Pending"){<button class="secondary" name="action" value="revoke">Відкликати доступ</button>}
+</form></section>}
